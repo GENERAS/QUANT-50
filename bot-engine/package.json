@@ -1,0 +1,25 @@
+{
+    "name": "kigali-quant-bot-engine",
+    "version": "0.1.0",
+    "private": true,
+    "type": "module",
+    "main": "src/index.js",
+    "scripts": {
+        "start": "node src/index.js",
+        "dev": "node --watch src/index.js",
+        "test": "node --test",
+        "lint": "echo \"No lint configured\"",
+        "grant-admin": "node scripts/grantAdmin.js"
+    },
+    "dependencies": {
+        "@google/generative-ai": "^0.24.1",
+        "ccxt": "^4.5.95",
+        "dotenv": "^18.0.10",
+        "firebase-admin": "^14.5.1",
+        "technicalindicators": "^3.1.0",
+        "ws": "^8.23.1"
+    },
+    "devDependencies": {
+        "pm2": "^7.1.3"
+    }
+}

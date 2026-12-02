@@ -1,0 +1,24 @@
+﻿  if (cmd === "testConnection") {
+    const testedAt = new Date().toISOString();
+    try {
+      const ex = await orderExecutor.getExchange();
+      const t0 = Date.now();
+      await ex.fetchTime();
+      const pingMs = Date.now() - t0;
+      let balanceUSDT = null;
+      try {
+        const bal = await ex.fetchBalance();
+        balanceUSDT = Number(bal?.USDT?.total ?? bal?.total?.USDT ?? null);
+      } catch {}
+      await db.doc("bot_settings/control_panel").set({
+        lastConnectionTest: { status: "CONNECTED", pingMs, balanceUSDT, environment: settings.environment, testedAt },
+      }, { merge: true });
+      await logSystem("info", "test_connection_ok", { pingMs, balanceUSDT, environment: settings.environment });
+    }
+    catch (e) {
+      await db.doc("bot_settings/control_panel").set({
+        lastConnectionTest: { status: "ERROR", pingMs: null, balanceUSDT: null, environment: settings.environment, testedAt, error: String(e?.message || e) },
+      }, { merge: true });
+      await logSystem("error", "test_connection_failed", { error: String(e?.message || e) });
+    }
+  }
