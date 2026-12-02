@@ -18,11 +18,7 @@ export default function Sidebar() {
     <aside className="hidden md:flex md:w-60 md:flex-col md:border-r md:border-[#232A38] md:bg-[#0F141C] md:p-4">
       <div className="mb-6 px-2">
         <div className="flex items-center gap-2">
-          <img src="/quant50-logo.png" alt="Quant50" className="h-8 w-8 rounded object-cover" />
-          <div>
-            <div className="text-lg font-semibold tracking-tight">Quant<span className="text-[#3B82F6]">50</span></div>
-            <div className="text-[10px] text-slate-500">Obsidian Terminal</div>
-          </div>
+          <img src="/quant50-logo.png" alt="Quant50" className="h-9 w-auto max-w-[160px] object-contain" />
         </div>
       </div>
       <nav className="flex flex-1 flex-col gap-1">

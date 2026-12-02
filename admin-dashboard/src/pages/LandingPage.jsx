@@ -36,11 +36,8 @@ export default function LandingPage() {
       <div className="mx-auto max-w-6xl px-4 py-6 md:px-8">
         <header className="flex items-center justify-between gap-4 border-b border-[#232A38] pb-5">
           <div className="flex items-center gap-3">
-            <img src="/quant50-logo.png" alt="Quant50" className="h-11 w-11 rounded object-cover ring-1 ring-[#232A38]" />
-            <div>
-              <div className="text-xl font-semibold tracking-tight">Quant<span className="text-[#3B82F6]">50</span></div>
-              <div className="text-xs text-slate-500">Obsidian Terminal • Binance USDⓈ-M Futures</div>
-            </div>
+            <img src="/quant50-logo.png" alt="Quant50" className="h-10 w-auto max-w-[180px] object-contain" />
+            <div className="hidden sm:block text-xs text-slate-500">Obsidian Terminal • Binance USDⓈ-M Futures</div>
           </div>
           <Link to="/login" className="btn btn-blue">Admin Login</Link>
         </header>
