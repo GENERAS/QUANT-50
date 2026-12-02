@@ -4,12 +4,14 @@ import { useAuth } from "./hooks/useAuth.jsx";
 import useBotSettings from "./hooks/useBotSettings.js";
 import useLiveTrades from "./hooks/useLiveTrades.js";
 import AppShell from "./components/layout/AppShell.jsx";
+import LandingPage from "./pages/LandingPage.jsx";
 import LoginPage from "./pages/LoginPage.jsx";
 import DashboardPage from "./pages/DashboardPage.jsx";
 import StrategiesPage from "./pages/StrategiesPage.jsx";
 import AiInsightsPage from "./pages/AiInsightsPage.jsx";
 import SettingsPage from "./pages/SettingsPage.jsx";
 import LogsPage from "./pages/LogsPage.jsx";
+import WaitlistAdminPage from "./pages/WaitlistAdminPage.jsx";
 
 function Protected({ children }) {
   const { user, loading } = useAuth();
@@ -34,14 +36,15 @@ export default function App() {
 
   return (
     <Routes>
+      <Route path="/" element={<LandingPage />} />
       <Route path="/login" element={<LoginPage />} />
-      <Route path="/" element={<Protected><Navigate to="/dashboard" replace /></Protected>} />
       <Route path="/dashboard" element={<Protected>{shellLoading ? <div className="min-h-screen bg-[#0B0E14] p-6 text-slate-300">Loading...</div> : <ShellPage settings={settings} settingsError={settingsError}><DashboardPage settings={settings} live={live} /></ShellPage>}</Protected>} />
       <Route path="/strategies" element={<Protected>{shellLoading ? <div className="min-h-screen bg-[#0B0E14] p-6 text-slate-300">Loading...</div> : <ShellPage settings={settings} settingsError={settingsError}><StrategiesPage settings={settings} live={live} /></ShellPage>}</Protected>} />
       <Route path="/ai-insights" element={<Protected>{shellLoading ? <div className="min-h-screen bg-[#0B0E14] p-6 text-slate-300">Loading...</div> : <ShellPage settings={settings} settingsError={settingsError}><AiInsightsPage settings={settings} live={live} /></ShellPage>}</Protected>} />
+      <Route path="/waitlist-admin" element={<Protected>{shellLoading ? <div className="min-h-screen bg-[#0B0E14] p-6 text-slate-300">Loading...</div> : <ShellPage settings={settings} settingsError={settingsError}><WaitlistAdminPage /></ShellPage>}</Protected>} />
       <Route path="/settings" element={<Protected>{shellLoading ? <div className="min-h-screen bg-[#0B0E14] p-6 text-slate-300">Loading...</div> : <ShellPage settings={settings} settingsError={settingsError}><SettingsPage settings={settings} /></ShellPage>}</Protected>} />
       <Route path="/logs" element={<Protected>{shellLoading ? <div className="min-h-screen bg-[#0B0E14] p-6 text-slate-300">Loading...</div> : <ShellPage settings={settings} settingsError={settingsError}><LogsPage settings={settings} live={live} /></ShellPage>}</Protected>} />
-      <Route path="*" element={<Navigate to="/dashboard" replace />} />
+      <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );
 }

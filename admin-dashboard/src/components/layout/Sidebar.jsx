@@ -1,12 +1,13 @@
 ﻿import React from "react";
 import { NavLink } from "react-router-dom";
-import { LayoutDashboard, Bot, Brain, Settings, ScrollText, LogOut } from "lucide-react";
+import { LayoutDashboard, Bot, Brain, Settings, ScrollText, LogOut, Users } from "lucide-react";
 import { useAuth } from "../../hooks/useAuth.jsx";
 
 const items = [
   { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { to: "/strategies", label: "Strategies", icon: Bot },
   { to: "/ai-insights", label: "AI Insights", icon: Brain },
+  { to: "/waitlist-admin", label: "Waitlist", icon: Users },
   { to: "/settings", label: "Settings", icon: Settings },
   { to: "/logs", label: "Logs", icon: ScrollText },
 ];
@@ -16,8 +17,13 @@ export default function Sidebar() {
   return (
     <aside className="hidden md:flex md:w-60 md:flex-col md:border-r md:border-[#232A38] md:bg-[#0F141C] md:p-4">
       <div className="mb-6 px-2">
-        <div className="text-lg font-semibold tracking-tight">Kigali <span className="text-[#3B82F6]">Quant</span></div>
-        <div className="text-xs text-slate-500">Obsidian Terminal</div>
+        <div className="flex items-center gap-2">
+          <img src="/quant50-logo.png" alt="Quant50" className="h-8 w-8 rounded object-cover" />
+          <div>
+            <div className="text-lg font-semibold tracking-tight">Quant<span className="text-[#3B82F6]">50</span></div>
+            <div className="text-[10px] text-slate-500">Obsidian Terminal</div>
+          </div>
+        </div>
       </div>
       <nav className="flex flex-1 flex-col gap-1">
         {items.map(({ to, label, icon: Icon }) => (

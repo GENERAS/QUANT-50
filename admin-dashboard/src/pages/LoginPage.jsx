@@ -23,8 +23,13 @@ export default function LoginPage() {
     <div className="flex min-h-screen items-center justify-center bg-[#0B0E14] p-4">
       <form onSubmit={onSubmit} className="card w-full max-w-md p-6">
         <div className="mb-6">
-          <div className="text-2xl font-semibold">Kigali <span className="text-[#3B82F6]">Quant</span></div>
-          <div className="text-sm text-slate-400">Single-admin command center</div>
+          <div className="flex items-center gap-3">
+            <img src="/quant50-logo.png" alt="Quant50" className="h-10 w-10 rounded object-cover ring-1 ring-[#232A38]" />
+            <div>
+              <div className="text-2xl font-semibold">Quant<span className="text-[#3B82F6]">50</span></div>
+              <div className="text-sm text-slate-400">Single-admin command center</div>
+            </div>
+          </div>
         </div>
         <label className="mb-3 block text-sm text-slate-300">Email
           <input className="input mt-1" type="email" value={email} onChange={(e)=>setEmail(e.target.value)} required />

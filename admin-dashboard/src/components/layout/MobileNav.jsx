@@ -1,11 +1,12 @@
 ﻿import React from "react";
 import { NavLink } from "react-router-dom";
-import { LayoutDashboard, Bot, Brain, Settings, ScrollText } from "lucide-react";
+import { LayoutDashboard, Bot, Brain, Settings, ScrollText, Users } from "lucide-react";
 
 const items = [
   { to: "/dashboard", icon: LayoutDashboard },
   { to: "/strategies", icon: Bot },
   { to: "/ai-insights", icon: Brain },
+  { to: "/waitlist-admin", icon: Users },
   { to: "/settings", icon: Settings },
   { to: "/logs", icon: ScrollText },
 ];
