@@ -35,7 +35,7 @@ export default function StrategiesPage({ settings, live }) {
         </div>
         {settings?.operationMode === "MANUAL" && (
           <div className="mt-3 max-w-xs">
-            <label className="text-sm text-slate-400">Manual method
+            <label className="text-sm text-slate-500">Manual method
               <select className="input mt-1" value={settings?.manualSelectedMethod||"TREND_PULLBACK"} onChange={(e)=>patchSettings({manualSelectedMethod:e.target.value})}>
                 {STRATEGY_IDS.map((id)=><option key={id} value={id}>{id}</option>)}
               </select>
@@ -52,7 +52,7 @@ export default function StrategiesPage({ settings, live }) {
           const score = settings?.strategyScores?.[id] || {};
           return (
             <Card key={id} title={id} right={<button className={`btn ${enabled?"btn-green":""}`} onClick={()=>patchSettings({enabledMethods:{[id]:!enabled}})}>{enabled?"ON":"OFF"}</button>}>
-              <div className="text-xs text-slate-400 mb-3">{DESCS[id]}</div>
+              <div className="text-xs text-slate-500 mb-3">{DESCS[id]}</div>
               <div className="mb-3 flex flex-wrap gap-2 text-xs">
                 <span className="pill mono">PnL ${stats.pnl.toFixed(2)}</span>
                 <span className="pill mono">Win {stats.winRate.toFixed(1)}%</span>
@@ -61,7 +61,7 @@ export default function StrategiesPage({ settings, live }) {
               </div>
               <div className="grid gap-2 sm:grid-cols-2">
                 {Object.entries(p).map(([k,v]) => (
-                  <label key={k} className="text-xs text-slate-400">{k}
+                  <label key={k} className="text-xs text-slate-500">{k}
                     <input className="input mt-1" value={v} onChange={(e)=>{
                       const val = e.target.type === "number" ? Number(e.target.value) : e.target.value;
                       const raw = e.target.value;
@@ -99,3 +99,4 @@ export default function StrategiesPage({ settings, live }) {
     </div>
   );
 }
+

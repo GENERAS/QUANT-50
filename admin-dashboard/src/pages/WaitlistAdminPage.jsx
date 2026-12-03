@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+﻿import React, { useEffect, useMemo, useState } from "react";
 import { collection, limit, onSnapshot, orderBy, query } from "firebase/firestore";
 import { db } from "../lib/firebase.js";
 import { Card } from "../components/ui.jsx";
@@ -54,14 +54,14 @@ export default function WaitlistAdminPage() {
     <div className="space-y-4">
       <Card title="Waitlist Leads" right={<button className="btn" onClick={exportCsv}>Export CSV</button>}>
         <div className="mb-4 grid gap-3 md:grid-cols-3">
-          <div className="rounded border border-[#232A38] bg-[#0F1621] p-3">
-            <div className="text-xs text-slate-400">Total Registered</div>
+          <div className="rounded border border-slate-200 bg-slate-50 p-3">
+            <div className="text-xs text-slate-500">Total Registered</div>
             <div className="mt-1 text-2xl font-semibold mono">{rows.length}</div>
           </div>
-          <label className="text-xs text-slate-400">Search
+          <label className="text-xs text-slate-500">Search
             <input className="input mt-1" value={search} onChange={(e)=>setSearch(e.target.value)} placeholder="name, email, contact..." />
           </label>
-          <label className="text-xs text-slate-400">Interest Type
+          <label className="text-xs text-slate-500">Interest Type
             <select className="input mt-1" value={interest} onChange={(e)=>setInterest(e.target.value)}>
               <option value="ALL">ALL</option>
               <option value="Follow Challenge Results">Follow Challenge Results</option>
@@ -73,7 +73,7 @@ export default function WaitlistAdminPage() {
 
         <div className="overflow-auto">
           <table className="w-full min-w-[760px] text-left text-sm">
-            <thead className="text-xs text-slate-400 border-b border-[#232A38]">
+            <thead className="text-xs text-slate-500 border-b border-slate-200">
               <tr>
                 <th className="py-2 pr-3">Name</th>
                 <th className="py-2 pr-3">Email</th>
@@ -84,12 +84,12 @@ export default function WaitlistAdminPage() {
             </thead>
             <tbody>
               {filtered.map((r) => (
-                <tr key={r.id} className="border-b border-[#1B2330] align-top">
+                <tr key={r.id} className="border-b border-slate-200 align-top">
                   <td className="py-2 pr-3">{r.name || "-"}</td>
                   <td className="py-2 pr-3 mono text-xs">{r.email || "-"}</td>
-                  <td className="py-2 pr-3 text-slate-300">{r.contactHandle || "-"}</td>
-                  <td className="py-2 pr-3"><span className="pill text-slate-300">{r.interestType || "-"}</span></td>
-                  <td className="py-2 pr-3 text-xs text-slate-400 mono">{fmtDate(r.createdAt)}</td>
+                  <td className="py-2 pr-3 text-slate-600">{r.contactHandle || "-"}</td>
+                  <td className="py-2 pr-3"><span className="pill text-slate-600">{r.interestType || "-"}</span></td>
+                  <td className="py-2 pr-3 text-xs text-slate-500 mono">{fmtDate(r.createdAt)}</td>
                 </tr>
               ))}
               {!filtered.length && (
@@ -102,3 +102,4 @@ export default function WaitlistAdminPage() {
     </div>
   );
 }
+

@@ -11,7 +11,7 @@ class ErrorBoundary extends React.Component {
   componentDidCatch(error, info) { console.error("UI crash", error, info); }
   render() {
     if (this.state.error) {
-      return <div style={{padding:24,color:"#EF4444",background:"#0B0E14",minHeight:"100vh",fontFamily:"monospace"}}>
+      return <div style={{padding:24,color:"#DC2626",background:"#F8FAFC",minHeight:"100vh",fontFamily:"monospace"}}>
         <h2>UI Error</h2>
         <pre style={{whiteSpace:"pre-wrap"}}>{String(this.state.error?.stack || this.state.error)}</pre>
       </div>;
@@ -31,3 +31,4 @@ createRoot(document.getElementById("root")).render(
     </ErrorBoundary>
   </React.StrictMode>
 );
+

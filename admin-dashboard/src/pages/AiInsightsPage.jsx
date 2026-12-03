@@ -28,7 +28,7 @@ export default function AiInsightsPage({ settings, live }) {
             return (
               <div key={id} className="card p-3">
                 <div className="flex items-center justify-between text-sm"><span>{id}</span><span className={`mono ${paused?"text-[#F59E0B]":"text-[#10B981]"}`}>{score}</span></div>
-                <div className="mt-2 h-2 rounded bg-[#232A38]"><div className="h-2 rounded" style={{width:`${score}%`, background: COLORS[i%COLORS.length]}} /></div>
+                <div className="mt-2 h-2 rounded bg-slate-200"><div className="h-2 rounded" style={{width:`${score}%`, background: COLORS[i%COLORS.length]}} /></div>
                 <div className="mt-1 text-xs text-slate-500">{paused ? "PAUSED (Learning Cooldown)" : "ACTIVE"}</div>
               </div>
             );
@@ -44,7 +44,7 @@ export default function AiInsightsPage({ settings, live }) {
                 <Pie data={mistakes} dataKey="value" nameKey="name" outerRadius={100} label>
                   {mistakes.map((_, i) => <Cell key={i} fill={["#F59E0B","#EF4444","#3B82F6"][i]} />)}
                 </Pie>
-                <Tooltip contentStyle={{background:"#151A23", border:"1px solid #232A38", color:"#E2E8F0"}} />
+                <Tooltip contentStyle={{background:"#FFFFFF", border:"1px solid #E2E8F0", color:"#0F172A"}} />
               </PieChart>
             </ResponsiveContainer>
           </div>
@@ -53,9 +53,9 @@ export default function AiInsightsPage({ settings, live }) {
         <Card title="Weekly Gemini AI Coach" right={<button className="btn btn-blue" onClick={runCoach} disabled={busy}>{busy ? "Running..." : "Run Gemini Coach"}</button>}>
           <div className="space-y-3">
             {insights.length ? insights.slice(0,5).map((ins) => (
-              <div key={ins.id} className="rounded border border-[#232A38] p-3">
-                <div className="flex items-center justify-between gap-2"><div className="mono text-xs text-slate-400">{ins.weekId || ins.id}</div><div className="text-xs text-slate-500">{ins.model}</div></div>
-                <pre className="mt-2 whitespace-pre-wrap text-xs text-slate-300 overflow-auto max-h-40">{ins.recommendationsText || JSON.stringify(ins, null, 2)}</pre>
+              <div key={ins.id} className="rounded border border-slate-200 p-3">
+                <div className="flex items-center justify-between gap-2"><div className="mono text-xs text-slate-500">{ins.weekId || ins.id}</div><div className="text-xs text-slate-500">{ins.model}</div></div>
+                <pre className="mt-2 whitespace-pre-wrap text-xs text-slate-600 overflow-auto max-h-40">{ins.recommendationsText || JSON.stringify(ins, null, 2)}</pre>
                 <div className="mt-2 flex justify-end">
                   <button className="btn btn-blue" onClick={async ()=>{
                     try {
@@ -72,10 +72,12 @@ export default function AiInsightsPage({ settings, live }) {
                   }}>Apply Suggested Parameters</button>
                 </div>
               </div>
-            )) : <div className="text-sm text-slate-400">No AI insights yet. Click "Run Gemini Coach" (requires `GEMINI_API_KEY` in bot-engine/.env).</div>}
+            )) : <div className="text-sm text-slate-500">No AI insights yet. Click "Run Gemini Coach" (requires `GEMINI_API_KEY` in bot-engine/.env).</div>}
           </div>
         </Card>
       </div>
     </div>
   );
 }
+
+

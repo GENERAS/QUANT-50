@@ -44,13 +44,13 @@ export default function DashboardPage({ settings, live }) {
               <button key={m} className={`btn ${settings?.operationMode===m ? "btn-blue" : ""}`} onClick={() => patchSettings({ operationMode: m })}>{m}</button>
             ))}
           </div>
-          <div className="text-xs text-slate-400">Engine heartbeat: <span className="mono">{fmtHeartbeat(settings?.engineHeartbeat)}</span></div>
+          <div className="text-xs text-slate-500">Engine heartbeat: <span className="mono">{fmtHeartbeat(settings?.engineHeartbeat)}</span></div>
         </div>
       </Card>
 
       <div className="grid-kpi">
         <Stat label="Wallet Balance" value={`$${fmt(settings?.walletBalanceUSDT,2)}`} sub={`BNB fees: ${fmt(settings?.bnbFeeBalance,4)}`} />
-        <Stat label="Today's Net PnL" value={`${pnl>=0?"+":"-"}$${fmt(Math.abs(pnl),2)}`} tone={pnl>=0?"green":"red"} sub={<div><div className="mb-1">Kill-switch used ${fmt(lossUsed,2)} / ${fmt(kill,2)}</div><div className="h-2 rounded bg-[#232A38]"><div className="h-2 rounded bg-[#EF4444]" style={{width:`${(lossUsed/kill)*100}%`}}/></div></div>} />
+        <Stat label="Today's Net PnL" value={`${pnl>=0?"+":"-"}$${fmt(Math.abs(pnl),2)}`} tone={pnl>=0?"green":"red"} sub={<div><div className="mb-1">Kill-switch used ${fmt(lossUsed,2)} / ${fmt(kill,2)}</div><div className="h-2 rounded bg-slate-200"><div className="h-2 rounded bg-[#EF4444]" style={{width:`${(lossUsed/kill)*100}%`}}/></div></div>} />
         <Stat label="Win Rate / Profit Factor" value={`${fmt(winRate,1)}%`} sub={`PF ${fmt(pf,2)}`} tone={winRate>=50?"green":"amber"} />
         <Stat label="Active Strategy Brain" value={activeMethod} sub={settings?.operationMode==="AUTO" ? "Regime-selected highest confidence" : "Operator controlled"} tone="amber" />
       </div>
@@ -63,10 +63,10 @@ export default function DashboardPage({ settings, live }) {
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={equity.length ? equity : [{name:"Start", equity:50}]}>
                 <defs><linearGradient id="eq" x1="0" y1="0" x2="0" y2="1"><stop offset="5%" stopColor="#3B82F6" stopOpacity={0.4}/><stop offset="95%" stopColor="#3B82F6" stopOpacity={0}/></linearGradient></defs>
-                <CartesianGrid stroke="#232A38" strokeDasharray="3 3" />
+                <CartesianGrid stroke="#E2E8F0" strokeDasharray="3 3" />
                 <XAxis dataKey="name" stroke="#64748B" fontSize={12} />
                 <YAxis stroke="#64748B" fontSize={12} domain={["dataMin - 1", "dataMax + 1"]} />
-                <Tooltip contentStyle={{background:"#151A23", border:"1px solid #232A38", color:"#E2E8F0"}} />
+                <Tooltip contentStyle={{background:"#FFFFFF", border:"1px solid #E2E8F0", color:"#0F172A"}} />
                 <Area type="monotone" dataKey="equity" stroke="#3B82F6" fill="url(#eq)" />
               </AreaChart>
             </ResponsiveContainer>
@@ -95,4 +95,6 @@ export default function DashboardPage({ settings, live }) {
     </div>
   );
 }
+
+
 

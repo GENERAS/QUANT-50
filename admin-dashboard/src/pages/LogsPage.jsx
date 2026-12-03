@@ -57,13 +57,13 @@ export default function LogsPage({ settings, live }) {
       </Card>
 
       <Card title="Live Node.js System Console">
-        <div className="max-h-[420px] overflow-auto rounded border border-[#232A38] bg-[#0A1018] p-3 font-mono text-xs">
+        <div className="max-h-[420px] overflow-auto rounded border border-slate-200 bg-slate-50 p-3 font-mono text-xs">
           {logs.map((l) => (
             <div key={l.id} className="mb-2 border-b border-[#1C2430] pb-2">
-              <span className="text-slate-500">{l.timestamp || "-"}</span>{" "}
+              <span className="text-slate-400">{l.timestamp || "-"}</span>{" "}
               <span className={l.level==="error"?"text-[#EF4444]":l.level==="warn"?"text-[#F59E0B]":"text-[#10B981]"}>[{l.level || "info"}]</span>{" "}
-              <span className="text-slate-200">{l.message}</span>
-              {l.apiWeightUsed != null && <span className="text-slate-500"> weight={l.apiWeightUsed}</span>}
+              <span className="text-slate-100">{l.message}</span>
+              {l.apiWeightUsed != null && <span className="text-slate-400"> weight={l.apiWeightUsed}</span>}
             </div>
           ))}
           {!logs.length && <div className="text-slate-500">No system logs yet.</div>}
@@ -72,3 +72,5 @@ export default function LogsPage({ settings, live }) {
     </div>
   );
 }
+
+

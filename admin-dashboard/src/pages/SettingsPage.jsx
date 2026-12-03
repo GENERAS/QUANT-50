@@ -58,12 +58,12 @@ export default function SettingsPage({ settings }) {
       <Card title="Capital & Risk Guardrails">
         <form onSubmit={saveRisk} className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
           {[["marginUSD","Margin USD"],["leverage","Leverage"],["maxLossUSD","Max Loss USD (>=2.00)"],["takeProfitUSD","Take Profit USD"],["dailyLossLimitUSD","Daily Kill-Switch USD"],["cooldownMinutes","Cooldown Minutes"]].map(([k,label])=> (
-            <label key={k} className="text-xs text-slate-400">{label}
+            <label key={k} className="text-xs text-slate-500">{label}
               <input className="input mt-1 mono" type="number" step="0.01" value={form[k] ?? ""} onChange={(e)=>onRc(k, Number(e.target.value))} />
             </label>
           ))}
-          <label className="flex items-center gap-2 text-sm text-slate-300"><input type="checkbox" checked={!!form.subtractFeesFromSL} onChange={(e)=>onRc("subtractFeesFromSL", e.target.checked)} /> Subtract fees from SL</label>
-          <label className="flex items-center gap-2 text-sm text-slate-300"><input type="checkbox" checked={!!form.newsFilterEnabled} onChange={(e)=>onRc("newsFilterEnabled", e.target.checked)} /> News filter enabled</label>
+          <label className="flex items-center gap-2 text-sm text-slate-600"><input type="checkbox" checked={!!form.subtractFeesFromSL} onChange={(e)=>onRc("subtractFeesFromSL", e.target.checked)} /> Subtract fees from SL</label>
+          <label className="flex items-center gap-2 text-sm text-slate-600"><input type="checkbox" checked={!!form.newsFilterEnabled} onChange={(e)=>onRc("newsFilterEnabled", e.target.checked)} /> News filter enabled</label>
           <div className="md:col-span-2 xl:col-span-4 flex flex-wrap gap-2 justify-end">
             <button type="button" className="btn btn-amber border-[#F59E0B]/40 text-[#F59E0B] bg-[#F59E0B]/10" onClick={()=>patchSettings({ commands: { resetDailyKillSwitch: true } })}>Manual Kill-Switch Reset</button>
             <button className="btn btn-blue" type="submit">Save Risk Guardrails</button>
@@ -74,13 +74,13 @@ export default function SettingsPage({ settings }) {
       <Card title="Environment Switcher">
         <div className="flex flex-col gap-3 md:flex-row md:items-end">
           <div>
-            <div className="text-sm text-slate-400 mb-2">Current: <span className={`mono ${settings?.environment==="MAINNET"?"text-[#EF4444]":"text-[#F59E0B]"}`}>{settings?.environment}</span></div>
+            <div className="text-sm text-slate-500 mb-2">Current: <span className={`mono ${settings?.environment==="MAINNET"?"text-[#EF4444]":"text-[#F59E0B]"}`}>{settings?.environment}</span></div>
             <div className="flex gap-2">
               <button className="btn" onClick={()=>switchEnv("TESTNET")}>Set TESTNET</button>
               <button className="btn btn-red" onClick={()=>switchEnv("MAINNET")}>Set MAINNET</button>
             </div>
           </div>
-          <label className="text-xs text-slate-400">Type CONFIRM LIVE to enable MAINNET
+          <label className="text-xs text-slate-500">Type CONFIRM LIVE to enable MAINNET
             <input className="input mt-1 mono" value={envConfirm} onChange={(e)=>setEnvConfirm(e.target.value)} placeholder="CONFIRM LIVE" />
           </label>
         </div>
@@ -88,24 +88,24 @@ export default function SettingsPage({ settings }) {
 
       <Card title="Write-Only API Key Vault">
         <form onSubmit={saveKeys} className="grid gap-3 md:grid-cols-2">
-          <label className="text-xs text-slate-400">Binance API Key
+          <label className="text-xs text-slate-500">Binance API Key
             <input className="input mt-1 mono" type="password" value={apiKey} onChange={(e)=>setApiKey(e.target.value)} autoComplete="off" />
           </label>
-          <label className="text-xs text-slate-400">Binance Secret Key
+          <label className="text-xs text-slate-500">Binance Secret Key
             <input className="input mt-1 mono" type="password" value={apiSecret} onChange={(e)=>setApiSecret(e.target.value)} autoComplete="off" />
           </label>
           <div className="md:col-span-2 flex flex-wrap gap-2 justify-end">
             <button type="button" className="btn" onClick={async ()=>{ await patchSettings({ commands: { testConnection: true } }); setVaultMsg("testConnection command sent. Waiting for engine result..."); }}>Test Connection</button>
             <button className="btn btn-blue" disabled={busy} type="submit">{busy?"Saving...":"Encrypt & Save Keys"}</button>
           </div>
-          {vaultMsg && <div className="md:col-span-2 text-sm text-slate-300">{vaultMsg}</div>}
+          {vaultMsg && <div className="md:col-span-2 text-sm text-slate-600">{vaultMsg}</div>}
           {settings?.lastConnectionTest && (
-            <div className="md:col-span-2 rounded border border-[#232A38] bg-[#0F1621] p-3 text-sm">
+            <div className="md:col-span-2 rounded border border-slate-200 bg-slate-50 p-3 text-sm">
               <div className="flex flex-wrap items-center gap-2">
                 <span className={`pill ${settings.lastConnectionTest.status === "CONNECTED" ? "text-[#10B981]" : "text-[#EF4444]"}`}>{settings.lastConnectionTest.status}</span>
-                <span className="pill text-slate-300">Ping <span className="mono tabular-nums">{settings.lastConnectionTest.pingMs ?? "-"}ms</span></span>
-                <span className="pill text-slate-300">Balance <span className="mono tabular-nums">{settings.lastConnectionTest.balanceUSDT == null ? "-" : `$${Number(settings.lastConnectionTest.balanceUSDT).toFixed(2)}`} USDT</span></span>
-                <span className="pill text-slate-400">{settings.lastConnectionTest.environment}</span>
+                <span className="pill text-slate-600">Ping <span className="mono tabular-nums">{settings.lastConnectionTest.pingMs ?? "-"}ms</span></span>
+                <span className="pill text-slate-600">Balance <span className="mono tabular-nums">{settings.lastConnectionTest.balanceUSDT == null ? "-" : `$${Number(settings.lastConnectionTest.balanceUSDT).toFixed(2)}`} USDT</span></span>
+                <span className="pill text-slate-500">{settings.lastConnectionTest.environment}</span>
               </div>
               <div className="mt-1 text-xs text-slate-500 mono">{settings.lastConnectionTest.testedAt}</div>
               {settings.lastConnectionTest.error && <div className="mt-1 text-xs text-[#EF4444]">{settings.lastConnectionTest.error}</div>}
@@ -117,4 +117,5 @@ export default function SettingsPage({ settings }) {
     </div>
   );
 }
+
 

@@ -15,7 +15,7 @@ const items = [
 export default function Sidebar() {
   const { logout } = useAuth();
   return (
-    <aside className="hidden md:flex md:w-60 md:flex-col md:border-r md:border-[#232A38] md:bg-[#0F141C] md:p-4">
+    <aside className="hidden md:flex md:w-60 md:flex-col md:border-r md:border-slate-200 md:bg-white md:p-4">
       <div className="mb-6 px-2">
         <div className="flex items-center gap-2">
           <img src="/quant50-logo.png" alt="Quant50" className="h-9 w-auto max-w-[160px] object-contain" />
@@ -23,7 +23,7 @@ export default function Sidebar() {
       </div>
       <nav className="flex flex-1 flex-col gap-1">
         {items.map(({ to, label, icon: Icon }) => (
-          <NavLink key={to} to={to} className={({ isActive }) => `flex items-center gap-2 rounded-lg px-3 py-2 text-sm ${isActive ? "bg-[#1A2332] text-[#93C5FD]" : "text-slate-300 hover:bg-[#151A23]"}`}>
+          <NavLink key={to} to={to} className={({ isActive }) => `flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium ${isActive ? "bg-green-50 text-green-700" : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"}`}>
             <Icon size={16} /> {label}
           </NavLink>
         ))}

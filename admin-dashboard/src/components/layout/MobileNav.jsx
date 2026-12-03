@@ -13,12 +13,13 @@ const items = [
 
 export default function MobileNav() {
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-40 flex border-t border-[#232A38] bg-[#0F141C] md:hidden">
+    <nav className="fixed bottom-0 left-0 right-0 z-40 flex border-t border-slate-200 bg-white md:hidden">
       {items.map(({ to, icon: Icon }) => (
-        <NavLink key={to} to={to} className={({ isActive }) => `flex flex-1 items-center justify-center py-3 ${isActive ? "text-[#3B82F6]" : "text-slate-400"}`}>
+        <NavLink key={to} to={to} className={({ isActive }) => `flex flex-1 items-center justify-center py-3 ${isActive ? "text-green-600" : "text-slate-500"}`}>
           <Icon size={20} />
         </NavLink>
       ))}
     </nav>
   );
 }
+

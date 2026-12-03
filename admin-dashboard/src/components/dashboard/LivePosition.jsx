@@ -19,17 +19,18 @@ export default function LivePosition({ position, settings }) {
     <Card title="Live Open Position" className="xl:col-span-1">
       {open ? (
         <div className="space-y-2 text-sm">
-          <div className="flex justify-between"><span className="text-slate-400">Symbol</span><span className="mono">{open.symbol}</span></div>
-          <div className="flex justify-between"><span className="text-slate-400">Side / Method</span><span className="mono">{open.side} / {open.method}</span></div>
-          <div className="flex justify-between"><span className="text-slate-400">Entry Price</span><span className="mono tabular-nums">{fmt(entry, 4)}</span></div>
-          <div className="flex justify-between"><span className="text-slate-400">Live Mark Price</span><span className="mono tabular-nums">{fmt(mark, 4)}</span></div>
-          <div className="flex justify-between"><span className="text-slate-400">Unrealized PnL</span><span className={`mono tabular-nums ${pnlTone}`}>${fmt(unreal, 2)}</span></div>
-          <div className="flex justify-between"><span className="text-slate-400">Fee-Adj SL / TP</span><span className="mono tabular-nums">{fmt(open.stopLossPrice, 4)} / {fmt(open.takeProfitPrice, 4)}</span></div>
+          <div className="flex justify-between"><span className="text-slate-500">Symbol</span><span className="mono">{open.symbol}</span></div>
+          <div className="flex justify-between"><span className="text-slate-500">Side / Method</span><span className="mono">{open.side} / {open.method}</span></div>
+          <div className="flex justify-between"><span className="text-slate-500">Entry Price</span><span className="mono tabular-nums">{fmt(entry, 4)}</span></div>
+          <div className="flex justify-between"><span className="text-slate-500">Live Mark Price</span><span className="mono tabular-nums">{fmt(mark, 4)}</span></div>
+          <div className="flex justify-between"><span className="text-slate-500">Unrealized PnL</span><span className={`mono tabular-nums ${pnlTone}`}>${fmt(unreal, 2)}</span></div>
+          <div className="flex justify-between"><span className="text-slate-500">Fee-Adj SL / TP</span><span className="mono tabular-nums">{fmt(open.stopLossPrice, 4)} / {fmt(open.takeProfitPrice, 4)}</span></div>
           <div className="text-xs text-slate-500">Targets: net SL -$2.00 / TP +$4.00</div>
           <button className="btn btn-red w-full mt-2" onClick={() => patchSettings({ commands: { panicCloseAll: true } })}>Close Position</button>
         </div>
-      ) : <div className="text-sm text-slate-400">No open position.</div>}
+      ) : <div className="text-sm text-slate-500">No open position.</div>}
     </Card>
   );
 }
+
 
