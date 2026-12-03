@@ -2,6 +2,14 @@
 import http from "node:http";
 import { getAuth, getDb } from "../lib/firebaseAdmin.js";
 
+const ALLOWED_ORIGINS = new Set([
+  "https://quant50.vercel.app",
+  "http://localhost:5173",
+  "http://127.0.0.1:5173",
+  "http://localhost:5174",
+  "http://127.0.0.1:5174",
+]);
+
 let inMemoryKeys = { apiKey: null, apiSecret: null, loadedAt: null };
 
 function getMasterKey() {
@@ -36,15 +44,25 @@ async function readJson(req) {
   return JSON.parse(raw);
 }
 
-function send(res, status, body, origin = "*") {
-  const payload = JSON.stringify(body);
-  res.writeHead(status, {
+function corsOrigin(req) {
+  const origin = String(req.headers.origin || "");
+  return ALLOWED_ORIGINS.has(origin) ? origin : "https://quant50.vercel.app";
+}
+
+function corsHeaders(req) {
+  return {
     "Content-Type": "application/json",
-    "Access-Control-Allow-Origin": origin,
+    "Access-Control-Allow-Origin": corsOrigin(req),
     "Access-Control-Allow-Headers": "Content-Type, Authorization",
     "Access-Control-Allow-Methods": "POST, OPTIONS",
-  });
-  res.end(payload);
+    "Access-Control-Allow-Private-Network": "true",
+    Vary: "Origin",
+  };
+}
+
+function send(res, status, body, req) {
+  res.writeHead(status, corsHeaders(req));
+  res.end(JSON.stringify(body));
 }
 
 export async function decryptKeysInMemory() {
@@ -81,26 +99,43 @@ export async function saveEncryptedKeys(apiKey, apiSecret) {
   clearInMemoryKeys();
 }
 
+async function isAuthorizedVaultRequest(req) {
+  const authHeader = String(req.headers.authorization || "");
+  const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7).trim() : "";
+  if (!token) throw new Error("missing_token");
+  const decoded = await getAuth().verifyIdToken(token);
+  const email = String(decoded.email || "").toLowerCase();
+  const allowed = decoded.admin === true || email === "generaskagiraneza@gmail.com";
+  if (!allowed) throw new Error(`forbidden:${email || "no-email"}`);
+  return decoded;
+}
+
 export function startVaultServer(port = Number(process.env.VAULT_PORT || 4000)) {
   const server = http.createServer(async (req, res) => {
-    const origin = req.headers.origin || "*";
-    if (req.method === "OPTIONS") return send(res, 204, {}, origin);
-    if (req.method !== "POST" || req.url !== "/api/vault/save-keys") {
-      return send(res, 404, { error: "not_found" }, origin);
-    }
     try {
-      const authHeader = req.headers.authorization || "";
-      const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7) : null;
-      if (!token) return send(res, 401, { error: "missing_token" }, origin);
-      await getAuth().verifyIdToken(token);
-      const body = await readJson(req);
-      const apiKey = String(body.apiKey || "").trim();
-      const apiSecret = String(body.apiSecret || "").trim();
-      if (!apiKey || !apiSecret) return send(res, 400, { error: "missing_keys" }, origin);
-      await saveEncryptedKeys(apiKey, apiSecret);
-      return send(res, 200, { ok: true }, origin);
-    } catch {
-      return send(res, 401, { error: "unauthorized" }, origin);
+      if (req.method === "OPTIONS") return send(res, 204, {}, req);
+      if (req.method !== "POST" || !["/api/vault/save-keys", "/api/vault/test-connection"].includes(req.url)) {
+        return send(res, 404, { error: "not_found" }, req);
+      }
+      try {
+        await isAuthorizedVaultRequest(req);
+      } catch (err) {
+        console.error(`[vault] 401 ${req.url}: ${String(err?.message || err)}`);
+        return send(res, 401, { error: "unauthorized", reason: String(err?.message || err) }, req);
+      }
+      if (req.url === "/api/vault/save-keys") {
+        const body = await readJson(req);
+        const apiKey = String(body.apiKey || "").trim();
+        const apiSecret = String(body.apiSecret || "").trim();
+        if (!apiKey || !apiSecret) return send(res, 400, { error: "missing_keys" }, req);
+        await saveEncryptedKeys(apiKey, apiSecret);
+        return send(res, 200, { ok: true }, req);
+      }
+      await getDb().doc("bot_settings/control_panel").set({ commands: { testConnection: true } }, { merge: true });
+      return send(res, 200, { ok: true, queued: true }, req);
+    } catch (err) {
+      console.error(`[vault] 500 ${req.url}: ${String(err?.message || err)}`);
+      return send(res, 500, { error: "server_error" }, req);
     }
   });
   server.listen(port, "127.0.0.1");
