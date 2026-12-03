@@ -54,10 +54,10 @@ export default function StrategiesPage({ settings, live }) {
             <Card key={id} title={id} right={<button className={`btn ${enabled?"btn-green":""}`} onClick={()=>patchSettings({enabledMethods:{[id]:!enabled}})}>{enabled?"ON":"OFF"}</button>}>
               <div className="text-xs text-slate-500 mb-3">{DESCS[id]}</div>
               <div className="mb-3 flex flex-wrap gap-2 text-xs">
-                <span className="pill mono">PnL ${stats.pnl.toFixed(2)}</span>
-                <span className="pill mono">Win {stats.winRate.toFixed(1)}%</span>
-                <span className="pill mono">Conf {Number(score.confidenceScore ?? 100)}</span>
-                <span className={`pill ${Number(score.confidenceScore ?? 100) < 40 ? "text-[#F59E0B]" : "text-[#10B981]"}`}>{Number(score.confidenceScore ?? 100) < 40 ? "PAUSED" : "ACTIVE"}</span>
+                <span className={`pill mono ${stats.pnl>=0?"bg-green-50 text-green-700 border-green-200":"bg-red-50 text-red-700 border-red-200"}`}>PnL ${stats.pnl.toFixed(2)}</span>
+                <span className={`pill mono ${stats.winRate>=50?"bg-blue-50 text-blue-700 border-blue-200":"bg-amber-50 text-amber-700 border-amber-200"}`}>Win {stats.winRate.toFixed(1)}%</span>
+                <span className="pill mono bg-violet-50 text-violet-700 border-violet-200">Conf {Number(score.confidenceScore ?? 100)}</span>
+                <span className={`pill ${Number(score.confidenceScore ?? 100) < 40 ? "bg-amber-50 text-amber-700 border-amber-200" : "bg-green-50 text-green-700 border-green-200"}`}>{Number(score.confidenceScore ?? 100) < 40 ? "PAUSED" : "ACTIVE"}</span>
               </div>
               <div className="grid gap-2 sm:grid-cols-2">
                 {Object.entries(p).map(([k,v]) => (

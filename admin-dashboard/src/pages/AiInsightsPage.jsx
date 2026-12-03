@@ -27,9 +27,9 @@ export default function AiInsightsPage({ settings, live }) {
             const paused = score < 40;
             return (
               <div key={id} className="card p-3">
-                <div className="flex items-center justify-between text-sm"><span>{id}</span><span className={`mono ${paused?"text-[#F59E0B]":"text-[#10B981]"}`}>{score}</span></div>
+                <div className="flex items-center justify-between text-sm"><span className="font-medium text-slate-700">{id}</span><span className={`mono font-semibold ${paused?"text-amber-600":"text-green-600"}`}>{score}</span></div>
                 <div className="mt-2 h-2 rounded bg-slate-200"><div className="h-2 rounded" style={{width:`${score}%`, background: COLORS[i%COLORS.length]}} /></div>
-                <div className="mt-1 text-xs text-slate-500">{paused ? "PAUSED (Learning Cooldown)" : "ACTIVE"}</div>
+                <div className="mt-1 text-xs">{paused ? <span className="text-amber-600">PAUSED (Learning Cooldown)</span> : <span className="text-green-600">ACTIVE</span>}</div>
               </div>
             );
           })}
@@ -42,7 +42,7 @@ export default function AiInsightsPage({ settings, live }) {
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
                 <Pie data={mistakes} dataKey="value" nameKey="name" outerRadius={100} label>
-                  {mistakes.map((_, i) => <Cell key={i} fill={["#F59E0B","#EF4444","#3B82F6"][i]} />)}
+                  {mistakes.map((_, i) => <Cell key={i} fill={COLORS[i % COLORS.length]} />)}
                 </Pie>
                 <Tooltip contentStyle={{background:"#FFFFFF", border:"1px solid #E2E8F0", color:"#0F172A"}} />
               </PieChart>

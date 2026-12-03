@@ -36,21 +36,23 @@ export default function DashboardPage({ settings, live }) {
 
   return (
     <div className="space-y-4">
-      <Card title="Master Control Bar" right={<span className="text-xs text-slate-500">Firestore command flags</span>}>
+      <Card title="Master Control Bar" right={<span className="rounded-full bg-green-50 px-2.5 py-1 text-xs font-medium text-green-700">Control Plane</span>}>
         <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
           <div className="flex flex-wrap items-center gap-2">
-            <button className={`btn ${settings?.botEnabled ? "btn-green" : ""}`} onClick={() => patchSettings({ botEnabled: !settings?.botEnabled })}>{settings?.botEnabled ? "BOT ON" : "BOT OFF"}</button>
-            {["AUTO","MANUAL","SCHEDULED"].map((m) => (
-              <button key={m} className={`btn ${settings?.operationMode===m ? "btn-blue" : ""}`} onClick={() => patchSettings({ operationMode: m })}>{m}</button>
-            ))}
+            <button className={`btn ${settings?.botEnabled ? "btn-green" : "border-slate-300 text-slate-600"}`} onClick={() => patchSettings({ botEnabled: !settings?.botEnabled })}>{settings?.botEnabled ? "BOT ON" : "BOT OFF"}</button>
+            {["AUTO","MANUAL","SCHEDULED"].map((m) => {
+              const active = settings?.operationMode===m;
+              const cls = m==="AUTO"?"btn-blue":m==="MANUAL"?"bg-amber-50 border-amber-200 text-amber-700":"bg-violet-50 border-violet-200 text-violet-700";
+              return <button key={m} className={`btn ${active ? cls : ""}`} onClick={() => patchSettings({ operationMode: m })}>{m}</button>;
+            })}
           </div>
-          <div className="text-xs text-slate-500">Engine heartbeat: <span className="mono">{fmtHeartbeat(settings?.engineHeartbeat)}</span></div>
+          <div className="text-xs text-slate-500">Engine heartbeat: <span className="mono text-slate-700">{fmtHeartbeat(settings?.engineHeartbeat)}</span></div>
         </div>
       </Card>
 
       <div className="grid-kpi">
-        <Stat label="Wallet Balance" value={`$${fmt(settings?.walletBalanceUSDT,2)}`} sub={`BNB fees: ${fmt(settings?.bnbFeeBalance,4)}`} />
-        <Stat label="Today's Net PnL" value={`${pnl>=0?"+":"-"}$${fmt(Math.abs(pnl),2)}`} tone={pnl>=0?"green":"red"} sub={<div><div className="mb-1">Kill-switch used ${fmt(lossUsed,2)} / ${fmt(kill,2)}</div><div className="h-2 rounded bg-slate-200"><div className="h-2 rounded bg-[#EF4444]" style={{width:`${(lossUsed/kill)*100}%`}}/></div></div>} />
+        <Stat label="Wallet Balance" value={`$${fmt(settings?.walletBalanceUSDT,2)}`} sub={`BNB fees: ${fmt(settings?.bnbFeeBalance,4)}`} tone="green" />
+        <Stat label="Today's Net PnL" value={`${pnl>=0?"+":"-"}$${fmt(Math.abs(pnl),2)}`} tone={pnl>=0?"green":"red"} sub={<div><div className="mb-1 text-slate-500">Kill-switch used ${fmt(lossUsed,2)} / ${fmt(kill,2)}</div><div className="h-2 rounded bg-slate-200"><div className={`h-2 rounded ${lossUsed/kill>0.66?"bg-red-500":lossUsed/kill>0.33?"bg-amber-500":"bg-green-500"}`} style={{width:`${(lossUsed/kill)*100}%`}}/></div></div>} />
         <Stat label="Win Rate / Profit Factor" value={`${fmt(winRate,1)}%`} sub={`PF ${fmt(pf,2)}`} tone={winRate>=50?"green":"amber"} />
         <Stat label="Active Strategy Brain" value={activeMethod} sub={settings?.operationMode==="AUTO" ? "Regime-selected highest confidence" : "Operator controlled"} tone="amber" />
       </div>
@@ -62,12 +64,12 @@ export default function DashboardPage({ settings, live }) {
           <div className="h-72">
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={equity.length ? equity : [{name:"Start", equity:50}]}>
-                <defs><linearGradient id="eq" x1="0" y1="0" x2="0" y2="1"><stop offset="5%" stopColor="#3B82F6" stopOpacity={0.4}/><stop offset="95%" stopColor="#3B82F6" stopOpacity={0}/></linearGradient></defs>
+                <defs><linearGradient id="eq" x1="0" y1="0" x2="0" y2="1"><stop offset="5%" stopColor="#16A34A" stopOpacity={0.25}/><stop offset="95%" stopColor="#16A34A" stopOpacity={0}/></linearGradient></defs>
                 <CartesianGrid stroke="#E2E8F0" strokeDasharray="3 3" />
                 <XAxis dataKey="name" stroke="#64748B" fontSize={12} />
                 <YAxis stroke="#64748B" fontSize={12} domain={["dataMin - 1", "dataMax + 1"]} />
                 <Tooltip contentStyle={{background:"#FFFFFF", border:"1px solid #E2E8F0", color:"#0F172A"}} />
-                <Area type="monotone" dataKey="equity" stroke="#3B82F6" fill="url(#eq)" />
+                <Area type="monotone" dataKey="equity" stroke="#16A34A" fill="url(#eq)" />
               </AreaChart>
             </ResponsiveContainer>
           </div>
