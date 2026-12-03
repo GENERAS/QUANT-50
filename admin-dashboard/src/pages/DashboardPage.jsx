@@ -36,22 +36,22 @@ export default function DashboardPage({ settings, live }) {
 
   return (
     <div className="space-y-4">
-      <Card title="Master Control Bar" right={<span className="rounded-full bg-green-50 px-2.5 py-1 text-xs font-medium text-green-700">Control Plane</span>}>
+      <Card title="Master Control Bar" right={<span className="rounded-full bg-slate-900 px-2.5 py-1 text-xs font-medium text-white">Control Plane</span>}>
         <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
           <div className="flex flex-wrap items-center gap-2">
-            <button className={`btn ${settings?.botEnabled ? "btn-green" : "border-slate-300 text-slate-600"}`} onClick={() => patchSettings({ botEnabled: !settings?.botEnabled })}>{settings?.botEnabled ? "BOT ON" : "BOT OFF"}</button>
+            <button className={`btn ${settings?.botEnabled ? "btn-green" : "bg-slate-900 border-slate-900 text-white hover:bg-slate-800"}`} onClick={() => patchSettings({ botEnabled: !settings?.botEnabled })}>{settings?.botEnabled ? "BOT ON" : "BOT OFF"}</button>
             {["AUTO","MANUAL","SCHEDULED"].map((m) => {
               const active = settings?.operationMode===m;
               const cls = m==="AUTO"?"btn-blue":m==="MANUAL"?"bg-amber-50 border-amber-200 text-amber-700":"bg-violet-50 border-violet-200 text-violet-700";
               return <button key={m} className={`btn ${active ? cls : ""}`} onClick={() => patchSettings({ operationMode: m })}>{m}</button>;
             })}
           </div>
-          <div className="text-xs text-slate-500">Engine heartbeat: <span className="mono text-slate-700">{fmtHeartbeat(settings?.engineHeartbeat)}</span></div>
+          <div className="text-xs text-slate-500">Engine heartbeat: <span className="mono rounded bg-slate-900 px-1.5 py-0.5 text-white">{fmtHeartbeat(settings?.engineHeartbeat)}</span></div>
         </div>
       </Card>
 
       <div className="grid-kpi">
-        <Stat label="Wallet Balance" value={`$${fmt(settings?.walletBalanceUSDT,2)}`} sub={`BNB fees: ${fmt(settings?.bnbFeeBalance,4)}`} tone="green" />
+        <Stat label="Wallet Balance" value={`$${fmt(settings?.walletBalanceUSDT,2)}`} sub={`BNB fees: ${fmt(settings?.bnbFeeBalance,4)}`} tone="dark" />
         <Stat label="Today's Net PnL" value={`${pnl>=0?"+":"-"}$${fmt(Math.abs(pnl),2)}`} tone={pnl>=0?"green":"red"} sub={<div><div className="mb-1 text-slate-500">Kill-switch used ${fmt(lossUsed,2)} / ${fmt(kill,2)}</div><div className="h-2 rounded bg-slate-200"><div className={`h-2 rounded ${lossUsed/kill>0.66?"bg-red-500":lossUsed/kill>0.33?"bg-amber-500":"bg-green-500"}`} style={{width:`${(lossUsed/kill)*100}%`}}/></div></div>} />
         <Stat label="Win Rate / Profit Factor" value={`${fmt(winRate,1)}%`} sub={`PF ${fmt(pf,2)}`} tone={winRate>=50?"green":"amber"} />
         <Stat label="Active Strategy Brain" value={activeMethod} sub={settings?.operationMode==="AUTO" ? "Regime-selected highest confidence" : "Operator controlled"} tone="amber" />
