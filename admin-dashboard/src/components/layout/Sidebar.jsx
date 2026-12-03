@@ -18,7 +18,7 @@ export default function Sidebar() {
     <aside className="hidden md:flex md:w-60 md:flex-col md:border-r md:border-slate-200 md:bg-slate-950 md:p-4">
       <div className="mb-6 px-2">
         <div className="flex items-center gap-2">
-          <img src="/quant50-logo.png" alt="Quant50" className="h-9 w-auto max-w-[160px] object-contain brightness-0 invert" />
+          <img src="/quant50-logo.png" alt="Quant50" className="h-9 w-auto max-w-[160px] object-contain rounded-md bg-white px-1.5 py-1" />
         </div>
       </div>
       <nav className="flex flex-1 flex-col gap-1">
