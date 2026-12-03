@@ -223,6 +223,7 @@ function startHeartbeat() {
 
 async function boot() {
   startVaultServer(Number(process.env.VAULT_PORT || 4000));
+  startHeartbeat();
   await logSystem("info", "bot_engine_boot");
   unsubSettings = db.doc("bot_settings/control_panel").onSnapshot(async (snap) => {
     const next = normalizeSettings(snap.exists ? snap.data() : {});
@@ -253,7 +254,6 @@ async function boot() {
     },
   });
   ws.connect();
-  startHeartbeat();
   setInterval(monitorOpenPositions, 5000);
 
   const weekId = new Date().toISOString().slice(0, 10);

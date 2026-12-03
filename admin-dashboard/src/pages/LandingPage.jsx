@@ -46,7 +46,7 @@ export default function LandingPage() {
       <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/90 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4 md:px-8">
           <div className="flex items-center gap-3">
-            <img src="/quant50-logo.png" alt="Quant50" className="h-9 w-auto max-w-[170px] object-contain" />
+            <img src="/quant50-logo-dark.png" alt="Quant50" className="h-9 w-auto max-w-[170px] object-contain" />
             <span className="hidden rounded-full bg-green-50 px-2.5 py-1 text-[11px] font-medium text-green-700 md:inline">Binance USDⓈ-M</span>
           </div>
           <div className="flex items-center gap-3">
@@ -110,7 +110,7 @@ export default function LandingPage() {
       </main>
       <footer className="border-t border-slate-200 bg-white px-4 py-8 text-sm text-slate-500">
         <div className="mx-auto flex max-w-6xl flex-col gap-3 md:flex-row md:items-center md:justify-between">
-          <div className="flex items-center gap-2"><img src="/quant50-logo.png" alt="Quant50" className="h-6 w-auto object-contain opacity-80" /><span>© {new Date().getFullYear()} Quant50</span></div>
+          <div className="flex items-center gap-2"><img src="/quant50-logo-dark.png" alt="Quant50" className="h-6 w-auto object-contain opacity-80" /><span>© {new Date().getFullYear()} Quant50</span></div>
           <div className="flex gap-4"><a href="#guardrails" className="hover:text-slate-900">Guardrails</a><a href="#waitlist" className="hover:text-slate-900">Waitlist</a><Link to="/login" className="hover:text-slate-900">Admin Login</Link></div>
         </div>
       </footer>

@@ -1,20 +1,36 @@
 ﻿import { getDb } from "../lib/firebaseAdmin.js";
 
 const STRATEGY_IDS = ["TREND_PULLBACK", "GRID", "BREAKOUT", "LIQUIDATION", "DCA", "ARBITRAGE"];
+const HARD_RISK = { marginUSD:10, leverage:20, maxLossUSD:2.0, takeProfitUSD:4.0, dailyLossLimitUSD:6.0, cooldownMinutes:30, subtractFeesFromSL:true };
+
+export function hardenRiskConfig(raw = {}) {
+  const requestedLeverage = Number(raw.leverage ?? HARD_RISK.leverage);
+  return {
+    ...raw,
+    marginUSD: HARD_RISK.marginUSD,
+    leverage: Number.isFinite(requestedLeverage) ? Math.min(HARD_RISK.leverage, Math.max(1, requestedLeverage)) : HARD_RISK.leverage,
+    maxLossUSD: HARD_RISK.maxLossUSD,
+    takeProfitUSD: HARD_RISK.takeProfitUSD,
+    dailyLossLimitUSD: HARD_RISK.dailyLossLimitUSD,
+    cooldownMinutes: HARD_RISK.cooldownMinutes,
+    subtractFeesFromSL: true,
+    newsFilterEnabled: raw.newsFilterEnabled !== false,
+  };
+}
 
 export function normalizeSettings(raw = {}) {
   const enabledMethods = raw.enabledMethods || {};
   for (const id of STRATEGY_IDS) if (typeof enabledMethods[id] !== "boolean") enabledMethods[id] = ["TREND_PULLBACK","GRID","BREAKOUT","LIQUIDATION"].includes(id);
   return {
     botEnabled: raw.botEnabled ?? false,
-    environment: raw.environment === "MAINNET" ? "MAINNET" : "TESTNET",
+    environment: raw.environment === "MAINNET" ? "MAINNET" : raw.environment === "DEMO" ? "DEMO" : "TESTNET",
     operationMode: ["AUTO","MANUAL","SCHEDULED"].includes(raw.operationMode) ? raw.operationMode : "AUTO",
     manualSelectedMethod: raw.manualSelectedMethod || "TREND_PULLBACK",
     enabledMethods,
     strategyParams: raw.strategyParams || {},
     strategyScores: raw.strategyScores || {},
     schedule: raw.schedule || { "00:00-08:00":"GRID","08:00-15:00":"GRID","15:00-22:00":"TREND_PULLBACK","22:00-00:00":"BREAKOUT" },
-    riskConfig: { marginUSD:10, leverage:20, maxLossUSD:2.0, takeProfitUSD:4.0, dailyLossLimitUSD:6.0, cooldownMinutes:30, subtractFeesFromSL:true, newsFilterEnabled:true, ...(raw.riskConfig||{}) },
+    riskConfig: hardenRiskConfig(raw.riskConfig),
     commands: { panicCloseAll:false, testConnection:false, resetDailyKillSwitch:false, runGeminiCoach:false, ...(raw.commands||{}) },
     engineHeartbeat: raw.engineHeartbeat || null,
     wsLatencyMs: raw.wsLatencyMs || null,

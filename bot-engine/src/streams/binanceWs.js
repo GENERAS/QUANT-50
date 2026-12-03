@@ -2,6 +2,11 @@
 
 const MAINNET_BASE = "wss://fstream.binance.com/stream?streams=";
 const TESTNET_BASE = "wss://stream.binancefuture.com/stream?streams=";
+const DEMO_BASE = "wss://demo-fstream.binance.com/stream?streams=";
+
+function normalizeEnv(env) {
+  return env === "MAINNET" ? "MAINNET" : env === "DEMO" ? "DEMO" : "TESTNET";
+}
 
 export class BinanceWs {
   constructor({ symbols = ["btcusdt", "solusdt"], indicatorStore, onTick, logger = console, getEnvironment }) {
@@ -18,7 +23,10 @@ export class BinanceWs {
   }
 
   getBase() {
-    return this.getEnvironment() === "MAINNET" ? MAINNET_BASE : TESTNET_BASE;
+    const env = normalizeEnv(this.getEnvironment());
+    if (env === "MAINNET") return MAINNET_BASE;
+    if (env === "DEMO") return DEMO_BASE;
+    return TESTNET_BASE;
   }
 
   buildUrl() {
@@ -38,7 +46,7 @@ export class BinanceWs {
 
   open() {
     if (this.stopped) return;
-    const env = this.getEnvironment() === "MAINNET" ? "MAINNET" : "TESTNET";
+    const env = normalizeEnv(this.getEnvironment());
     this.lastEnv = env;
     const url = this.buildUrl();
     this.ws = new WebSocket(url);
@@ -50,7 +58,7 @@ export class BinanceWs {
   }
 
   refreshForEnvironment() {
-    const env = this.getEnvironment() === "MAINNET" ? "MAINNET" : "TESTNET";
+    const env = normalizeEnv(this.getEnvironment());
     if (this.lastEnv && this.lastEnv !== env) {
       try { this.ws?.close(); } catch { this.scheduleReconnect(); }
     }

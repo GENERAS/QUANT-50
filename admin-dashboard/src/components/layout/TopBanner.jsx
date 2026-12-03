@@ -22,14 +22,15 @@ export default function TopBanner({ settings }) {
   const online = hbAge != null && hbAge <= 15;
   const env = settings?.environment || "TESTNET";
   const latency = settings?.wsLatencyMs;
-  const envClass = env === "MAINNET" ? "text-red-700 border-red-200 bg-red-50" : "text-amber-700 border-amber-200 bg-amber-50";
+  const envClass = env === "MAINNET" ? "text-red-700 border-red-200 bg-red-50" : env === "DEMO" ? "text-green-700 border-green-200 bg-green-50" : "text-amber-700 border-amber-200 bg-amber-50";
+  const envLabel = env === "MAINNET" ? "LIVE MAINNET ($50 REAL CAPITAL)" : env === "DEMO" ? "BINANCE DEMO" : "TESTNET (SANDBOX)";
 
   return (
     <div className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
       <div className="flex flex-col gap-3 px-4 py-3 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex flex-wrap items-center gap-2">
           <span className={`pill ${online ? "text-green-700 bg-green-50 border-green-200" : "text-red-700 bg-red-50 border-red-200"}`}>ENGINE: {online ? "ONLINE" : "OFFLINE"}</span>
-          <span className={`pill ${envClass}`}>{env === "MAINNET" ? "LIVE MAINNET ($50 REAL CAPITAL)" : "TESTNET (SANDBOX)"}</span>
+          <span className={`pill ${envClass}`}>{envLabel}</span>
           <span className="pill text-slate-600">Mode: <span className="mono">{settings?.operationMode || "-"}</span></span>
           <span className="pill text-slate-600">Latency: <span className="mono tabular-nums">{latency == null ? "-" : `${latency}ms`}</span></span>
           <span className="pill text-slate-500">Heartbeat: <span className="mono tabular-nums">{hbAge == null ? "-" : `${hbAge}s`}</span></span>

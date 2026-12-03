@@ -1,7 +1,7 @@
 module.exports = {
   apps: [
     {
-      name: "kigali-quant-engine",
+      name: "quant50-engine",
       script: "./src/index.js",
       cwd: __dirname,
       autorestart: true,

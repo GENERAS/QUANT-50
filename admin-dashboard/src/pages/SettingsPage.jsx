@@ -17,13 +17,13 @@ export default function SettingsPage({ settings }) {
   async function saveRisk(e) {
     e.preventDefault();
     const safe = {
-      marginUSD: Math.max(1, Number(form.marginUSD || 10)),
-      leverage: Math.max(1, Math.min(125, Number(form.leverage || 20))),
-      maxLossUSD: Math.max(2, Number(form.maxLossUSD || 2)),
-      takeProfitUSD: Math.max(0.5, Number(form.takeProfitUSD || 4)),
-      dailyLossLimitUSD: Math.max(1, Number(form.dailyLossLimitUSD || 6)),
-      cooldownMinutes: Math.max(1, Number(form.cooldownMinutes || 30)),
-      subtractFeesFromSL: !!form.subtractFeesFromSL,
+      marginUSD: 10,
+      leverage: Math.max(1, Math.min(20, Number(form.leverage || 20))),
+      maxLossUSD: 2,
+      takeProfitUSD: 4,
+      dailyLossLimitUSD: 6,
+      cooldownMinutes: 30,
+      subtractFeesFromSL: true,
       newsFilterEnabled: !!form.newsFilterEnabled,
     };
     await patchSettings({ riskConfig: safe });
@@ -74,9 +74,10 @@ export default function SettingsPage({ settings }) {
       <Card title="Environment Switcher">
         <div className="flex flex-col gap-3 md:flex-row md:items-end">
           <div>
-            <div className="text-sm text-slate-500 mb-2">Current: <span className={`mono ${settings?.environment==="MAINNET"?"text-[#EF4444]":"text-[#F59E0B]"}`}>{settings?.environment}</span></div>
+            <div className="text-sm text-slate-500 mb-2">Current: <span className={`mono ${settings?.environment==="MAINNET"?"text-[#EF4444]":settings?.environment==="DEMO"?"text-[#10B981]":"text-[#F59E0B]"}`}>{settings?.environment}</span></div>
             <div className="flex gap-2">
               <button className="btn" onClick={()=>switchEnv("TESTNET")}>Set TESTNET</button>
+              <button className="btn" onClick={()=>switchEnv("DEMO")}>Set DEMO</button>
               <button className="btn btn-red" onClick={()=>switchEnv("MAINNET")}>Set MAINNET</button>
             </div>
           </div>

@@ -1,4 +1,4 @@
-﻿const DAY_MS = 24 * 60 * 60 * 1000;
+﻿import { hardenRiskConfig } from "./pipelineHelpers.js";
 
 function todayUTC() {
   return new Date().toISOString().slice(0, 10);
@@ -13,16 +13,7 @@ export class RiskManager {
 
   getRiskConfig() {
     const s = this.getSettings();
-    return {
-      marginUSD: 10,
-      leverage: 20,
-      maxLossUSD: 2.0,
-      takeProfitUSD: 4.0,
-      dailyLossLimitUSD: 6.0,
-      cooldownMinutes: 30,
-      subtractFeesFromSL: true,
-      ...(s.riskConfig || {}),
-    };
+    return hardenRiskConfig(s.riskConfig);
   }
 
   async assertCanTrade() {

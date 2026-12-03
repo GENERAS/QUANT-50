@@ -24,7 +24,7 @@ export default function LoginPage() {
       <form onSubmit={onSubmit} className="card w-full max-w-md p-6">
         <div className="mb-6">
           <div className="flex items-center gap-3">
-            <img src="/quant50-logo.png" alt="Quant50" className="h-10 w-auto max-w-[180px] object-contain" />
+            <img src="/quant50-logo-dark.png" alt="Quant50" className="h-10 w-auto max-w-[180px] object-contain" />
             <div className="text-sm text-slate-500">Single-admin command center</div>
           </div>
         </div>

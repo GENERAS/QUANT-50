@@ -41,7 +41,7 @@ export class OrderExecutor {
 
   async getExchange() {
     const settings = this.getSettings();
-    const env = settings.environment === "MAINNET" ? "MAINNET" : "TESTNET";
+    const env = settings.environment === "MAINNET" ? "MAINNET" : settings.environment === "DEMO" ? "DEMO" : "TESTNET";
     if (this.exchange && this.lastEnv === env) return this.exchange;
     const keys = await this.getKeys();
     const exchange = new ccxt.binanceusdm({
@@ -55,7 +55,12 @@ export class OrderExecutor {
         recvWindow: 10000,
       },
     });
-    exchange.setSandboxMode(env === "TESTNET");
+    exchange.setSandboxMode(env !== "MAINNET");
+    if (env === "DEMO") {
+      exchange.urls.api = { ...exchange.urls.demo };
+      exchange.options.enableDemoTrading = true;
+      exchange.options.disableFuturesSandboxWarning = true;
+    }
     this.exchange = exchange;
     this.lastEnv = env;
     this._marketsLoaded = false;
@@ -88,7 +93,7 @@ export class OrderExecutor {
       this.noteWeight(exchange);
     }
 
-    const targets = symbols.length ? symbols : ["BTC/USDT", "SOL/USDT"];
+    const targets = [...new Set(["BTC/USDT", "SOL/USDT", ...symbols])];
     for (const symbol of targets) {
       if (!exchange.markets?.[symbol]) {
         this.logger.warn?.(`[executor] market not found for ${symbol}, skipping safety config`);

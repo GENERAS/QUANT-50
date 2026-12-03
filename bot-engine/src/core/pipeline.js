@@ -93,7 +93,11 @@ export class DecisionPipeline {
     const qty = notional / entryPrice;
     if (!Number.isFinite(qty) || qty <= 0) return null;
     const side = signal.action === "SELL" ? "SELL" : "BUY";
-    const levels = this.riskManager.computeFeeAdjustedLevels({ entryPrice, side, qty, rc: { ...rc, maxLossUSD: Number(signal.slNetUSD ?? rc.maxLossUSD ?? 2), takeProfitUSD: Number(signal.tpNetUSD ?? rc.takeProfitUSD ?? 4) } });
+    const requestedSl = Number(signal.slNetUSD ?? rc.maxLossUSD ?? 2);
+    const requestedTp = Number(signal.tpNetUSD ?? rc.takeProfitUSD ?? 4);
+    const slNetUSD = Number.isFinite(requestedSl) ? Math.min(2, requestedSl) : 2;
+    const tpNetUSD = Number.isFinite(requestedTp) ? requestedTp : 4;
+    const levels = this.riskManager.computeFeeAdjustedLevels({ entryPrice, side, qty, rc: { ...rc, maxLossUSD: slNetUSD, takeProfitUSD: tpNetUSD } });
     return {
       ...signal,
       method: methodId,

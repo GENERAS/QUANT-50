@@ -42,11 +42,11 @@ function Start-Engine {
     } catch {
       $apps = @()
     }
-    $engine = @($apps | Where-Object { $_.name -eq "kigali-quant-engine" })
+    $engine = @($apps | Where-Object { $_.name -eq "quant50-engine" })
     Push-Location -LiteralPath $botDir
     try {
       if ($engine.Count -gt 0) {
-        & $pm2 restart kigali-quant-engine --update-env | Out-Host
+        & $pm2 restart quant50-engine --update-env | Out-Host
       } else {
         & $pm2 start ecosystem.config.cjs | Out-Host
       }
@@ -60,7 +60,7 @@ function Start-Engine {
 
 function Stop-Engine {
   if (Test-Path -LiteralPath $pm2) {
-    & $pm2 stop kigali-quant-engine 2>$null | Out-Host
+    & $pm2 stop quant50-engine 2>$null | Out-Host
   }
   Stop-Port -Port 4000
 }
