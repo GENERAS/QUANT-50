@@ -12,10 +12,34 @@ const DESCS = {
   ARBITRAGE: "Delta-neutral funding/triangular (safe hold until wired)",
 };
 
+function errText(err, fallback) {
+  const code = err?.code || "";
+  if (code === "permission-denied") return "Permission denied. Sign in as admin.";
+  if (code === "resource-exhausted") return "Firestore quota exceeded. Try again after quota resets.";
+  if (code === "unauthenticated") return "Sign in required.";
+  if (code === "unavailable" || code === "failed-precondition") return "Network or Firestore unavailable. Check connection and try again.";
+  return err?.message || fallback;
+}
+
 export default function StrategiesPage({ settings, live }) {
   const [params, setParams] = useState(settings?.strategyParams || {});
   const [schedule, setSchedule] = useState(settings?.schedule || {});
+  const [notice, setNotice] = useState(null);
+  const [busy, setBusy] = useState("");
   useEffect(() => { setParams(settings?.strategyParams || {}); setSchedule(settings?.schedule || {}); }, [settings]);
+
+  async function save(key, patch, okText, failLabel) {
+    setBusy(key);
+    setNotice(null);
+    try {
+      await patchSettings(patch);
+      setNotice({ type: "success", text: okText });
+    } catch (err) {
+      setNotice({ type: "error", text: `${failLabel}: ${errText(err, "Unknown error.")}` });
+    } finally {
+      setBusy("");
+    }
+  }
 
   const trades = live.trades || [];
   const byMethod = (id) => {
@@ -27,16 +51,21 @@ export default function StrategiesPage({ settings, live }) {
 
   return (
     <div className="space-y-4">
+      {notice && (
+        <div className={`rounded-xl border px-4 py-3 text-sm ${notice.type === "success" ? "border-green-200 bg-green-50 text-green-800" : "border-red-200 bg-red-50 text-red-700"}`}>
+          {notice.text}
+        </div>
+      )}
       <Card title="Orchestration Mode">
         <div className="flex flex-wrap gap-2">
           {["AUTO","MANUAL","SCHEDULED"].map((m) => (
-            <button key={m} className={`btn ${settings?.operationMode===m?"btn-blue":""}`} onClick={()=>patchSettings({operationMode:m})}>{m}</button>
+            <button key={m} disabled={busy===`mode-${m}`} className={`btn ${settings?.operationMode===m?"btn-blue":""}`} onClick={()=>save(`mode-${m}`, {operationMode:m}, `Mode set to ${m}.`, "Could not change mode")}>{busy===`mode-${m}`?"Saving...":m}</button>
           ))}
         </div>
         {settings?.operationMode === "MANUAL" && (
           <div className="mt-3 max-w-xs">
             <label className="text-sm text-slate-500">Manual method
-              <select className="input mt-1" value={settings?.manualSelectedMethod||"TREND_PULLBACK"} onChange={(e)=>patchSettings({manualSelectedMethod:e.target.value})}>
+              <select className="input mt-1" value={settings?.manualSelectedMethod||"TREND_PULLBACK"} disabled={busy==="manual-method"} onChange={(e)=>save("manual-method", {manualSelectedMethod:e.target.value}, `Manual method set to ${e.target.value}.`, "Could not change manual method")}>
                 {STRATEGY_IDS.map((id)=><option key={id} value={id}>{id}</option>)}
               </select>
             </label>
@@ -51,7 +80,7 @@ export default function StrategiesPage({ settings, live }) {
           const enabled = !!settings?.enabledMethods?.[id];
           const score = settings?.strategyScores?.[id] || {};
           return (
-            <Card key={id} title={id} right={<button className={`btn ${enabled?"btn-green":""}`} onClick={()=>patchSettings({enabledMethods:{[id]:!enabled}})}>{enabled?"ON":"OFF"}</button>}>
+            <Card key={id} title={id} right={<button disabled={busy===`toggle-${id}`} className={`btn ${enabled?"btn-green":""}`} onClick={()=>save(`toggle-${id}`, {enabledMethods:{[id]:!enabled}}, `${id} ${enabled ? "disabled" : "enabled"}.`, `Could not update ${id}`)}>{busy===`toggle-${id}`?"Saving...":(enabled?"ON":"OFF")}</button>}>
               <div className="text-xs text-slate-500 mb-3">{DESCS[id]}</div>
               <div className="mb-3 flex flex-wrap gap-2 text-xs">
                 <span className={`pill mono ${stats.pnl>=0?"bg-green-50 text-green-700 border-green-200":"bg-red-50 text-red-700 border-red-200"}`}>PnL ${stats.pnl.toFixed(2)}</span>
@@ -63,7 +92,6 @@ export default function StrategiesPage({ settings, live }) {
                 {Object.entries(p).map(([k,v]) => (
                   <label key={k} className="text-xs text-slate-500">{k}
                     <input className="input mt-1" value={v} onChange={(e)=>{
-                      const val = e.target.type === "number" ? Number(e.target.value) : e.target.value;
                       const raw = e.target.value;
                       const next = { ...params, [id]: { ...p, [k]: raw === "" ? "" : (isNaN(Number(raw)) ? raw : Number(raw)) } };
                       setParams(next);
@@ -72,7 +100,7 @@ export default function StrategiesPage({ settings, live }) {
                 ))}
               </div>
               <div className="mt-3 flex justify-end">
-                <button className="btn btn-blue" onClick={()=>patchSettings({strategyParams:{[id]: params[id]}})}>Save Params</button>
+                <button disabled={busy===`params-${id}`} className="btn btn-blue" onClick={()=>save(`params-${id}`, {strategyParams:{[id]: params[id]}}, `${id} parameters saved.`, `Could not save ${id} parameters`)}>{busy===`params-${id}`?"Saving...":"Save Params"}</button>
               </div>
             </Card>
           );
@@ -92,11 +120,10 @@ export default function StrategiesPage({ settings, live }) {
           ))}
           <div className="flex gap-2">
             <button className="btn" onClick={()=>setSchedule({...schedule, "00:00-00:00":"GRID"})}>Add Block</button>
-            <button className="btn btn-blue" onClick={()=>patchSettings({schedule})}>Save Schedule</button>
+            <button disabled={busy==="schedule"} className="btn btn-blue" onClick={()=>save("schedule", {schedule}, "Schedule saved.", "Could not save schedule")}>{busy==="schedule"?"Saving...":"Save Schedule"}</button>
           </div>
         </div>
       </Card>
     </div>
   );
 }
-
