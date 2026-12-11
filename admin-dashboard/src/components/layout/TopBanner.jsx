@@ -1,4 +1,4 @@
-﻿import React, { useState } from "react";
+﻿import React, { useEffect, useState } from "react";
 import { patchSettings } from "../../lib/settings.js";
 
 function toMillis(ts) {
@@ -9,19 +9,26 @@ function toMillis(ts) {
   return Number.isFinite(ms) ? ms : null;
 }
 
-function ageSec(ts) {
+function ageSec(ts, nowMs) {
   const ms = toMillis(ts);
   if (ms == null) return null;
-  const s = Math.floor((Date.now() - ms) / 1000);
+  const s = Math.floor((nowMs - ms) / 1000);
   return Number.isFinite(s) ? s : null;
 }
 
-export default function TopBanner({ settings }) {
+export default function TopBanner({ settings, engineStatus }) {
   const [confirm, setConfirm] = useState(false);
-  const hbAge = ageSec(settings?.engineHeartbeat);
-  const online = hbAge != null && hbAge <= 15;
-  const env = settings?.environment || "TESTNET";
-  const latency = settings?.wsLatencyMs;
+  const [nowMs, setNowMs] = useState(Date.now());
+  useEffect(() => {
+    const id = setInterval(() => setNowMs(Date.now()), 1000);
+    return () => clearInterval(id);
+  }, []);
+  const localOnline = !!engineStatus && (nowMs - Number(engineStatus.fetchedAt || 0) < 15000);
+  const hbAge = localOnline ? 0 : ageSec(settings?.engineHeartbeat, nowMs);
+  const online = localOnline || (hbAge != null && hbAge <= 600);
+  const env = (localOnline ? engineStatus.environment : settings?.environment) || "TESTNET";
+  const latency = localOnline ? engineStatus.wsLatencyMs : settings?.wsLatencyMs;
+  const mode = (localOnline ? engineStatus.mode : settings?.operationMode) || "-";
   const envClass = env === "MAINNET" ? "text-red-700 border-red-200 bg-red-50" : env === "DEMO" ? "text-green-700 border-green-200 bg-green-50" : "text-amber-700 border-amber-200 bg-amber-50";
   const envLabel = env === "MAINNET" ? "LIVE MAINNET ($50 REAL CAPITAL)" : env === "DEMO" ? "BINANCE DEMO" : "TESTNET (SANDBOX)";
 
@@ -31,9 +38,9 @@ export default function TopBanner({ settings }) {
         <div className="flex flex-wrap items-center gap-2">
           <span className={`pill ${online ? "text-green-700 bg-green-50 border-green-200" : "text-red-700 bg-red-50 border-red-200"}`}>ENGINE: {online ? "ONLINE" : "OFFLINE"}</span>
           <span className={`pill ${envClass}`}>{envLabel}</span>
-          <span className="pill text-slate-600">Mode: <span className="mono">{settings?.operationMode || "-"}</span></span>
+          <span className="pill text-slate-600">Mode: <span className="mono">{mode}</span></span>
           <span className="pill text-slate-600">Latency: <span className="mono tabular-nums">{latency == null ? "-" : `${latency}ms`}</span></span>
-          <span className="pill text-slate-500">Heartbeat: <span className="mono tabular-nums">{hbAge == null ? "-" : `${hbAge}s`}</span></span>
+          <span className="pill text-slate-500">Heartbeat: <span className="mono tabular-nums">{hbAge == null ? "-" : `${hbAge}s`}</span>{localOnline ? " (local)" : ""}</span>
         </div>
         <div>
           <button className="btn btn-red font-semibold" onClick={() => setConfirm(true)}>PANIC: CLOSE ALL POSITIONS</button>

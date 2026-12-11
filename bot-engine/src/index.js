@@ -17,6 +17,8 @@ let ws = null;
 let heartbeatTimer = null;
 const indicatorStore = new IndicatorStore();
 const openTradeMeta = new Map();
+const startedAt = Date.now();
+const HEARTBEAT_MS = 5 * 60 * 1000;
 
 async function getDailyStats(date) {
   const snap = await db.doc(`daily_stats/${date}`).get();
@@ -207,22 +209,39 @@ async function monitorOpenPositions() {
   }
 }
 
-async function writeHeartbeat() {
+function wsLatencyMs() {
+  return ws?.lastMessageAt ? Math.max(0, Date.now() - ws.lastMessageAt) : null;
+}
+
+function getStatus() {
+  return {
+    online: true,
+    botEnabled: !!settings.botEnabled,
+    mode: settings.operationMode || "AUTO",
+    environment: settings.environment || "TESTNET",
+    wsLatencyMs: wsLatencyMs(),
+    uptimeSeconds: Math.floor((Date.now() - startedAt) / 1000),
+    timestamp: new Date().toISOString(),
+  };
+}
+
+async function writeHeartbeat(extra = {}) {
   try {
     await db.doc("bot_settings/control_panel").set({
       engineHeartbeat: FieldValue.serverTimestamp(),
-      wsLatencyMs: ws?.lastMessageAt ? (Date.now() - ws.lastMessageAt) : null,
+      wsLatencyMs: wsLatencyMs(),
+      ...extra,
     }, { merge: true });
   } catch {}
 }
 
 function startHeartbeat() {
   writeHeartbeat();
-  heartbeatTimer = setInterval(writeHeartbeat, 5_000);
+  heartbeatTimer = setInterval(() => writeHeartbeat(), HEARTBEAT_MS);
 }
 
 async function boot() {
-  startVaultServer(Number(process.env.VAULT_PORT || 4000));
+  startVaultServer(Number(process.env.VAULT_PORT || 4000), getStatus);
   startHeartbeat();
   await logSystem("info", "bot_engine_boot");
   unsubSettings = db.doc("bot_settings/control_panel").onSnapshot(async (snap) => {
@@ -239,6 +258,7 @@ async function boot() {
     for (const [k, v] of Object.entries(cmds)) if (v) await applyCommand(k, v);
     if (prevMode !== settings.operationMode || prevMethods !== JSON.stringify(settings.enabledMethods || {})) {
       await logSystem("info", "settings_hot_swapped", { mode: settings.operationMode });
+      await writeHeartbeat();
     }
   }, async (err) => { await logSystem("error", "settings_snapshot_error", { error: String(err?.message || err) }); });
 
@@ -263,6 +283,7 @@ async function boot() {
 }
 
 async function shutdown() {
+  try { await db.doc("bot_settings/control_panel").set({ engineOnline: false, wsLatencyMs: wsLatencyMs() }, { merge: true }); } catch {}
   try { ws?.close(); } catch {}
   try { if (heartbeatTimer) clearInterval(heartbeatTimer); } catch {}
   try { unsubSettings?.(); } catch {}

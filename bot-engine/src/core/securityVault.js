@@ -54,7 +54,7 @@ function corsHeaders(req) {
     "Content-Type": "application/json",
     "Access-Control-Allow-Origin": corsOrigin(req),
     "Access-Control-Allow-Headers": "Content-Type, Authorization",
-    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
     "Access-Control-Allow-Private-Network": "true",
     Vary: "Origin",
   };
@@ -110,10 +110,16 @@ async function isAuthorizedVaultRequest(req) {
   return decoded;
 }
 
-export function startVaultServer(port = Number(process.env.VAULT_PORT || 4000)) {
+export function startVaultServer(port = Number(process.env.VAULT_PORT || 4000), getStatus) {
   const server = http.createServer(async (req, res) => {
     try {
       if (req.method === "OPTIONS") return send(res, 204, {}, req);
+      if (req.method === "GET" && req.url === "/api/status") {
+        const payload = typeof getStatus === "function"
+          ? getStatus()
+          : { online: true, timestamp: new Date().toISOString() };
+        return send(res, 200, payload, req);
+      }
       if (req.method !== "POST" || !["/api/vault/save-keys", "/api/vault/test-connection"].includes(req.url)) {
         return send(res, 404, { error: "not_found" }, req);
       }

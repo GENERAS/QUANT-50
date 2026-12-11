@@ -1,4 +1,4 @@
-﻿import React from "react";
+﻿import React, { useEffect, useState } from "react";
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { patchSettings } from "../lib/settings.js";
 import { Card, Stat } from "../components/ui.jsx";
@@ -14,7 +14,12 @@ function fmtHeartbeat(ts) {
   return Number.isFinite(ms) ? new Date(ms).toLocaleTimeString() : "-";
 }
 
-export default function DashboardPage({ settings, live }) {
+export default function DashboardPage({ settings, live, engineStatus }) {
+  const [nowMs, setNowMs] = useState(Date.now());
+  useEffect(() => {
+    const id = setInterval(() => setNowMs(Date.now()), 1000);
+    return () => clearInterval(id);
+  }, []);
   const daily = live.daily || {};
   const trades = live.trades || [];
   const open = live.openPositions?.[0];
@@ -33,6 +38,8 @@ export default function DashboardPage({ settings, live }) {
     return acc;
   }, []);
   const activeMethod = settings?.operationMode === "MANUAL" ? settings?.manualSelectedMethod : (settings?.operationMode === "SCHEDULED" ? "SCHEDULED" : "AUTO");
+  const localOnline = !!engineStatus && (nowMs - Number(engineStatus.fetchedAt || 0) < 15000);
+  const heartbeatText = localOnline ? "Live (local)" : fmtHeartbeat(settings?.engineHeartbeat);
 
   return (
     <div className="space-y-4">
@@ -46,7 +53,7 @@ export default function DashboardPage({ settings, live }) {
               return <button key={m} className={`btn ${active ? cls : ""}`} onClick={() => patchSettings({ operationMode: m })}>{m}</button>;
             })}
           </div>
-          <div className="text-xs text-slate-500">Engine heartbeat: <span className="mono rounded bg-slate-900 px-1.5 py-0.5 text-white">{fmtHeartbeat(settings?.engineHeartbeat)}</span></div>
+          <div className="text-xs text-slate-500">Engine heartbeat: <span className="mono rounded bg-slate-900 px-1.5 py-0.5 text-white">{heartbeatText}</span></div>
         </div>
       </Card>
 
