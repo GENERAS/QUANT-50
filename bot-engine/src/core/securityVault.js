@@ -70,8 +70,12 @@ export async function decryptKeysInMemory() {
   const snap = await getDb().doc("encrypted_vault/binance").get();
   if (!snap.exists) throw new Error("encrypted_vault/binance missing");
   const data = snap.data() || {};
-  const apiKey = decrypt(data.apiKeyCipher, data.iv, data.authTag);
-  const apiSecret = decrypt(data.secretCipher, data.iv, data.authTag);
+  const apiKey = data.apiKeyIv
+    ? decrypt(data.apiKeyCipher, data.apiKeyIv, data.apiKeyAuthTag)
+    : decrypt(data.apiKeyCipher, data.iv, data.authTag);
+  const apiSecret = data.secretIv
+    ? decrypt(data.secretCipher, data.secretIv, data.secretAuthTag)
+    : decrypt(data.secretCipher, data.iv, data.authTag);
   inMemoryKeys = { apiKey, apiSecret, loadedAt: Date.now() };
   return { ...inMemoryKeys };
 }
@@ -81,19 +85,22 @@ export function clearInMemoryKeys() {
 }
 
 export async function saveEncryptedKeys(apiKey, apiSecret) {
-  const iv = crypto.randomBytes(12);
   const key = getMasterKey();
-  const c1 = crypto.createCipheriv("aes-256-gcm", key, iv);
+  const apiKeyIv = crypto.randomBytes(12);
+  const secretIv = crypto.randomBytes(12);
+  const c1 = crypto.createCipheriv("aes-256-gcm", key, apiKeyIv);
   const apiKeyCipher = Buffer.concat([c1.update(String(apiKey), "utf8"), c1.final()]);
-  const authTag = c1.getAuthTag();
-  const c2 = crypto.createCipheriv("aes-256-gcm", key, iv);
-  c2.setAuthTag(authTag);
+  const apiKeyAuthTag = c1.getAuthTag();
+  const c2 = crypto.createCipheriv("aes-256-gcm", key, secretIv);
   const secretCipher = Buffer.concat([c2.update(String(apiSecret), "utf8"), c2.final()]);
+  const secretAuthTag = c2.getAuthTag();
   await getDb().doc("encrypted_vault/binance").set({
     apiKeyCipher: apiKeyCipher.toString("base64"),
+    apiKeyIv: apiKeyIv.toString("base64"),
+    apiKeyAuthTag: apiKeyAuthTag.toString("base64"),
     secretCipher: secretCipher.toString("base64"),
-    iv: iv.toString("base64"),
-    authTag: authTag.toString("base64"),
+    secretIv: secretIv.toString("base64"),
+    secretAuthTag: secretAuthTag.toString("base64"),
     updatedAt: new Date().toISOString(),
   }, { merge: false });
   clearInMemoryKeys();
