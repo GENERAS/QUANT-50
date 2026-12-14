@@ -38,19 +38,26 @@ export default function SettingsPage({ settings }) {
   async function saveKeys(e) {
     e.preventDefault();
     setBusy(true); setVaultMsg("");
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 12000);
     try {
-      const token = await auth.currentUser?.getIdToken();
+      const user = auth.currentUser;
+      if (!user) throw new Error("not_signed_in");
+      const token = await user.getIdToken();
       const res = await fetch("http://localhost:4000/api/vault/save-keys", {
         method: "POST",
         headers: { "Content-Type": "application/json", "Authorization": `Bearer ${token}` },
         body: JSON.stringify({ apiKey, apiSecret }),
+        signal: ctrl.signal,
       });
-      const data = await res.json().catch(()=> ({}));
-      if (!res.ok) throw new Error(data.error || "vault_error");
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.reason || data.error || `vault_error_${res.status}`);
       setVaultMsg("Keys encrypted and saved to /encrypted_vault/binance.");
       setApiKey(""); setApiSecret("");
-    } catch (err) { setVaultMsg(`Error: ${err.message}`); }
-    finally { setBusy(false); }
+    } catch (err) {
+      const msg = err?.name === "AbortError" ? "timeout_contacting_local_engine" : (err?.message || "save_failed");
+      setVaultMsg(`Error: ${msg}`);
+    } finally { clearTimeout(timer); setBusy(false); }
   }
 
   return (
