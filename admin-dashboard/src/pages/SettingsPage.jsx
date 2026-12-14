@@ -44,7 +44,7 @@ export default function SettingsPage({ settings }) {
       const user = auth.currentUser;
       if (!user) throw new Error("not_signed_in");
       const token = await user.getIdToken();
-      const res = await fetch("http://localhost:4000/api/vault/save-keys", {
+      const res = await fetch("http://127.0.0.1:4000/api/vault/save-keys", {
         method: "POST",
         headers: { "Content-Type": "application/json", "Authorization": `Bearer ${token}` },
         body: JSON.stringify({ apiKey, apiSecret }),
